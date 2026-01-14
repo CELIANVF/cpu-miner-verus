@@ -1,0 +1,92 @@
+# .gitignore for cpu-miner-verus
+
+# Build artifacts
+/build/
+/bin/
+/out/
+*.o
+*.obj
+*.lo
+*.slo
+*.a
+*.lib
+*.la
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.wasm
+
+# Dependency and symbol files
+*.d
+*.sym
+*.gcda
+*.gcno
+*.rsp
+
+# Coverage and test artifacts
+coverage/
+*.lcov
+test-results/
+*.trace
+
+# Linker, archives
+*.tar
+*.zip
+*.tgz
+
+# Generated files
+*.generated.h
+*.gen.cpp
+*.gch
+
+# Editor/IDE folders and files
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Swap/temp files
+*~
+*.swp
+*.swo
+*.tmp
+*.temp
+.#*
+
+# Core dumps
+core
+core.*
+
+# Build system garbage
+CMakeFiles/
+CMakeCache.txt
+Makefile.d
+config.log
+config.status
+autom4te.cache/
+
+# Cache and packaging
+.ccache/
+node_modules/
+venv/
+.env/
+__pycache__/
+
+# Misc
+tags
+*.tags
+
+# Logs
+*.log
+
+# Ignore user-specific workspace files
+*.user
+*.userprefs
+
+# If you want, add more project-specific build outputs here
