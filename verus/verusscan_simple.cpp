@@ -16,8 +16,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <assert.h>
-#include <stdexcept>
-#include <vector>
+#include <algorithm>
 #include <sys/time.h>
 #ifdef __EMSCRIPTEN__
 #include <wasm_simd128.h>
@@ -43,7 +42,7 @@ extern bool opt_debug;
 // Full 256-bit hash-to-target comparison
 // Returns true if hash < target (valid share)
 static bool fulltest(const uint32_t *hash, const uint32_t *target) {
-	for (int i = 7; i >= 0; i--) {
+	for (int i = 0; i < 8; i++) {
 		if (hash[i] > target[i]) {
 			return false;  // hash is greater than target - invalid
 		}
@@ -66,23 +65,25 @@ static void simple_store_hash_target_ratio(uint32_t* hash, uint32_t* target, str
 	 * as "low difficulty" despite the miner thinking they're valid.
 	 */
 
-	// Convert hash and target (uint32_t[8]) into little-endian byte vectors
+	// Convert hash and target (uint32_t[8]) into big-endian byte vectors
 	unsigned char hbytes[32];
 	unsigned char tbytes[32];
 	for (int i = 0; i < 8; i++) {
-		hbytes[i*4 + 0] = (unsigned char)(hash[i] & 0xff);
-		hbytes[i*4 + 1] = (unsigned char)((hash[i] >> 8) & 0xff);
-		hbytes[i*4 + 2] = (unsigned char)((hash[i] >> 16) & 0xff);
-		hbytes[i*4 + 3] = (unsigned char)((hash[i] >> 24) & 0xff);
-		tbytes[i*4 + 0] = (unsigned char)(target[i] & 0xff);
-		tbytes[i*4 + 1] = (unsigned char)((target[i] >> 8) & 0xff);
-		tbytes[i*4 + 2] = (unsigned char)((target[i] >> 16) & 0xff);
-		tbytes[i*4 + 3] = (unsigned char)((target[i] >> 24) & 0xff);
+		hbytes[i*4 + 0] = (unsigned char)((hash[i] >> 24) & 0xff);
+		hbytes[i*4 + 1] = (unsigned char)((hash[i] >> 16) & 0xff);
+		hbytes[i*4 + 2] = (unsigned char)((hash[i] >> 8) & 0xff);
+		hbytes[i*4 + 3] = (unsigned char)(hash[i] & 0xff);
+		tbytes[i*4 + 0] = (unsigned char)((target[i] >> 24) & 0xff);
+		tbytes[i*4 + 1] = (unsigned char)((target[i] >> 16) & 0xff);
+		tbytes[i*4 + 2] = (unsigned char)((target[i] >> 8) & 0xff);
+		tbytes[i*4 + 3] = (unsigned char)(target[i] & 0xff);
 	}
 
 	// Build uint256 values from the byte vectors (little-endian expected by uint256)
 	std::vector<unsigned char> hv(hbytes, hbytes + 32);
 	std::vector<unsigned char> tv(tbytes, tbytes + 32);
+	std::reverse(hv.begin(), hv.end());
+	std::reverse(tv.begin(), tv.end());
 	uint256 hu(hv);
 	uint256 tu(tv);
 
